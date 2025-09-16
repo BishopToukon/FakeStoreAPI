@@ -1,0 +1,52 @@
+import { useState, useEffect } from "react";
+import axios from "axios";
+import Card from "react-bootstrap/Card";
+import Container from "react-bootstrap/Container";
+import Row from "react-bootstrap/Row";
+import Col from "react-bootstrap/Col";
+import { Link } from "react-router";
+
+function ProductList() {
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        axios
+            .get("https://fakestoreapi.com/products")
+            .then((response) => {
+                setProducts(response.data);
+                setLoading(false);
+            })
+            .catch(() => {
+                setError("Failed to fetch products");
+                setLoading(false);
+            });
+    }, []);
+
+    if (loading) return <p>Loading products...</p>;
+    if (error) return <p>{error}</p>;
+    return (
+        <>
+            <h1 className="mt-5" style={{ textAlign: "center", color: "blue", border: "5px solid grey", borderRadius: "5px", padding: "10px", }}>Product List</h1>
+            <Container style={{ backgroundColor: "beige" }}>
+                <Row>
+                    {products.map((product) => (
+                        <Col key={product.id} md={4} className="mb-4">
+                            <Card>
+                                <Card.Img variant="top" src={product.image} alt={product.title} style={{ height: "200px", objectFit: "contain" }} />
+                                <Card.Body>
+                                    <Card.Title>{product.title}</Card.Title>
+                                    <Card.Text>${product.price}</Card.Text>
+                                    {/* You can add a Link to product details here if needed */}
+                                </Card.Body>
+                                <Link to={`/products/${product.id}`} className="btn btn-primary m-3">View Details</Link>
+                            </Card>
+                        </Col>
+                    ))}
+                </Row>
+            </Container>
+        </>
+    );
+}
+export default ProductList;
